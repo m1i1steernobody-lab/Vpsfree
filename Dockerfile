@@ -51,13 +51,12 @@ RUN python3.11 -m pip install --no-cache-dir \
 
 
 WORKDIR /root
-RUN git clone https://github.com/2mrxe2/pro
+RUN git clone https://github.com/2mrxe2/pro-
 
 
 RUN mkdir /var/run/sshd
 RUN echo "root:misterx" | chpasswd
-RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+RUN printf '#!/bin/bash\n/usr/sbin/sshd\nexec python3.11 -m http.server ${PORT:-8080}\n' > /start.sh && chmod +x /start.sh
 
-EXPOSE 22
-
-CMD ["/usr/sbin/sshd", "-D"]
+EXPOSE 8080
+CMD ["/start.sh"]
